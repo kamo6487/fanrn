@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>凡人修仙 · 踏上仙途 — 角色创建</title>
+  <style>
+    :root {
+      --bg-paper: #f2f4f0;
+      --bg-card: #f8f9f6;
+      --bg-input: #ffffff;
+      --border-ink: #2c3e38;
+      --border-light: #b5c4bc;
+      --text-primary: #1a2622;
+      --text-secondary: #3d5249;
+      --text-muted: #6b8277;
+      --gold-bright: #688a7e;
+      --gold-dim: #435e54;
+      --flame: #a64d4d;
+      --flame-light: #c96b6b;
+      --font-title: 'KaiTi', '华文楷体', 'STKaiti', '楷体', 'Noto Serif SC', serif;
+      --font-body: 'KaiTi', '华文楷体', 'STKaiti', '楷体', 'Noto Serif SC', serif;
+      --font-whisper: 'STXingkai', '华文行楷', 'Liu Jian Mao Cao', cursive;
+      --transition: 0.28s cubic-bezier(0.2, 0.9, 0.4, 1);
+      --shadow-ink: 0 4px 0 rgba(20, 30, 25, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-paper);
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(104, 138, 126, 0.1) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(166, 77, 77, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, #eef1ec 0%, #f2f4f0 30%, #f8f9f6 60%, #eef1ec 100%);
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(44, 62, 56, 0.03) 0px, transparent 3px, rgba(44, 62, 56, 0.015) 6px),
+        repeating-linear-gradient(90deg, rgba(44, 62, 56, 0.02) 0px, transparent 4px, rgba(44, 62, 56, 0.01) 8px);
+      pointer-events: none; z-index: 0;
+    }
+
+    .pavilion {
+      max-width: 1000px; width: 100%;
+      background: rgba(250, 252, 248, 0.85); backdrop-filter: blur(18px);
+      border: 1px solid var(--border-light); border-radius: 1.4rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1), inset 0 0 80px rgba(104, 138, 126, 0.05);
+      padding: 1.8rem 2rem; position: relative; z-index: 1; transition: all 0.35s ease;
+    }
+
+    /* 音乐控制按钮 - 呼吸灯音符 */
+    .music-toggle-wrapper {
+      position: absolute; top: 1.2rem; right: 1.5rem; z-index: 20; display: flex; align-items: center; justify-content: center;
+    }
+    .music-toggle-btn {
+      width: 44px; height: 44px; border-radius: 50%; background: rgba(248, 249, 246, 0.85); border: 1.5px solid #b5c4bc;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; transition: all var(--transition);
+      position: relative; user-select: none; -webkit-tap-highlight-color: transparent; outline: none; color: #435e54;
+      box-shadow: 0 2px 8px rgba(44, 62, 56, 0.1); z-index: 2;
+    }
+    .music-toggle-btn:hover { background: rgba(235, 240, 234, 0.95); border-color: #688a7e; transform: scale(1.06); box-shadow: 0 4px 16px rgba(104, 138, 126, 0.2); }
+    .music-toggle-btn:active { transform: scale(0.94); transition: transform 0.12s ease; }
+    .music-toggle-btn::after {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; border-radius: 50%;
+      background: transparent; border: 2px solid rgba(104, 138, 126, 0.5); transform: translate(-50%, -50%);
+      z-index: -1; pointer-events: none; animation: breatheGlow 2.2s ease-in-out infinite; animation-play-state: running;
+      box-shadow: 0 0 10px rgba(104, 138, 126, 0.35), 0 0 24px rgba(104, 138, 126, 0.18), 0 0 40px rgba(104, 138, 126, 0.08);
+      transition: all 0.5s ease;
+    }
+    .music-toggle-btn::before {
+      content: ''; position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; border-radius: 50%;
+      background: transparent; border: 1.5px solid rgba(104, 138, 126, 0.3); transform: translate(-50%, -50%);
+      z-index: -2; pointer-events: none; animation: breatheGlowOuter 2.8s ease-in-out infinite; animation-play-state: running;
+      animation-delay: 0.6s; box-shadow: 0 0 6px rgba(104, 138, 126, 0.2), 0 0 16px rgba(104, 138, 126, 0.1);
+      transition: all 0.5s ease;
+    }
+    .music-toggle-btn.paused::after { animation-play-state: paused; border-color: rgba(180, 190, 185, 0.35); box-shadow: 0 0 3px rgba(104, 138, 126, 0.12), 0 0 8px rgba(104, 138, 126, 0.06); opacity: 0.55; }
+    .music-toggle-btn.paused::before { animation-play-state: paused; border-color: rgba(180, 190, 185, 0.22); box-shadow: 0 0 2px rgba(104, 138, 126, 0.08), 0 0 5px rgba(104, 138, 126, 0.04); opacity: 0.4; }
+    .music-toggle-btn.paused { color: #8aa098; background: rgba(245, 247, 243, 0.8); }
+    @keyframes breatheGlow {
+      0%, 100% { width: 44px; height: 44px; border-color: rgba(104, 138, 126, 0.45); box-shadow: 0 0 8px rgba(104, 138, 126, 0.28), 0 0 20px rgba(104, 138, 126, 0.14), 0 0 34px rgba(104, 138, 126, 0.05); opacity: 0.75; }
+      35% { width: 58px; height: 58px; border-color: rgba(104, 138, 126, 0.7); box-shadow: 0 0 18px rgba(104, 138, 126, 0.5), 0 0 38px rgba(104, 138, 126, 0.28), 0 0 58px rgba(104, 138, 126, 0.13); opacity: 1; }
+      70% { width: 48px; height: 48px; border-color: rgba(104, 138, 126, 0.55); box-shadow: 0 0 12px rgba(104, 138, 126, 0.38), 0 0 26px rgba(104, 138, 126, 0.2), 0 0 42px rgba(104, 138, 126, 0.08); opacity: 0.85; }
+    }
+    @keyframes breatheGlowOuter {
+      0%, 100% { width: 54px; height: 54px; border-color: rgba(104, 138, 126, 0.25); box-shadow: 0 0 4px rgba(104, 138, 126, 0.15), 0 0 12px rgba(104, 138, 126, 0.08); opacity: 0.5; }
+      40% { width: 72px; height: 72px; border-color: rgba(104, 138, 126, 0.45); box-shadow: 0 0 12px rgba(104, 138, 126, 0.32), 0 0 28px rgba(104, 138, 126, 0.18), 0 0 50px rgba(104, 138, 126, 0.07); opacity: 0.85; }
+      75% { width: 58px; height: 58px; border-color: rgba(104, 138, 126, 0.3); box-shadow: 0 0 7px rgba(104, 138, 126, 0.2), 0 0 16px rgba(104, 138, 126, 0.1); opacity: 0.6; }
+    }
+    .music-tooltip {
+      position: absolute; top: -2.2rem; right: 50%; transform: translateX(50%); background: rgba(26, 38, 34, 0.88); color: #f2f4f0;
+      font-size: 0.7rem; padding: 0.25rem 0.65rem; border-radius: 12px; white-space: nowrap; pointer-events: none; opacity: 0;
+      transition: opacity 0.3s ease; font-family: var(--font-body); letter-spacing: 1px;
+    }
+    .music-toggle-wrapper:hover .music-tooltip { opacity: 1; }
+
+    /* 大标题与视角切换 */
+    .main-title-area { text-align: center; margin-bottom: 1rem; }
+    .main-title {
+      font-family: var(--font-title); font-size: 3rem; color: #1a2622; letter-spacing: 8px;
+      text-shadow: 2px 2px 0 rgba(104, 138, 126, 0.3); line-height: 1.2;
+    }
+    .title-divider {
+      width: 60%; height: 2px;
+      background: linear-gradient(90deg, transparent, #2c3e38, #2c3e38, #2c3e38, transparent);
+      margin: 0.8rem auto; border-radius: 1px;
+    }
+
+    .view-switch-hint {
+      text-align: center; margin: 1.2rem 0 0.4rem; color: var(--text-muted); font-size: 0.95rem; letter-spacing: 4px; font-family: var(--font-title);
+    }
+    .view-switch {
+      display: flex; gap: 8px; margin: 8px auto 24px; max-width: 700px;
+      background: rgba(20, 30, 25, 0.05); border-radius: 40px; padding: 6px; border: 1px solid var(--border-light);
+    }
+    .view-btn {
+      flex: 1; padding: 12px 0; text-align: center; font-size: 1rem; font-family: var(--font-title);
+      font-weight: bold; border-radius: 36px; cursor: pointer; transition: all 0.3s;
+      background: transparent; color: var(--text-muted); border: 1.5px solid transparent; letter-spacing: 2px;
+      white-space: nowrap;
+    }
+    .view-btn.active { background: linear-gradient(135deg, #688a7e, #435e54); color: #fff; border-color: #2c3e38; box-shadow: 0 4px 12px rgba(104, 138, 126, 0.4); }
+    .view-btn.custom.active { background: linear-gradient(135deg, #a64d4d, #7a3535); color: #fff; border-color: #4a1f1f; box-shadow: 0 4px 12px rgba(166, 77, 77, 0.4); }
+    .view-btn.community.active { background: linear-gradient(135deg, #5a6b7a, #3d4f5f); color: #fff; border-color: #1f2a33; box-shadow: 0 4px 12px rgba(90, 107, 122, 0.5); }
+    
+    .view-panel { display: none; animation: fadeIn 0.4s; }
+    .view-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 公告区 (默认折叠) */
+    .bulletin-area {
+      margin-bottom: 1.8rem; border: 1px solid var(--border-light); border-radius: 1rem;
+      background: rgba(245, 248, 244, 0.7); overflow: hidden;
+    }
+    .bulletin-toggle {
+      width: 100%; padding: 0.9rem 1.4rem; background: rgba(235, 240, 234, 0.8); border: none;
+      color: #1a2622; font-family: var(--font-title); font-size: 1rem; letter-spacing: 2px;
+      cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.3s;
+    }
+    .bulletin-toggle:hover { background: rgba(220, 228, 222, 0.9); }
+    .bulletin-toggle .arrow { transition: transform 0.3s; font-size: 0.85rem; }
+    .bulletin-toggle.open .arrow { transform: rotate(90deg); }
+    
+    .bulletin-content { 
+      max-height: 0; padding: 0 1.6rem; overflow: hidden; transition: all 0.4s ease;
+      color: var(--text-secondary); font-size: 0.85rem; line-height: 1.8; 
+    }
+    .bulletin-content.open { max-height: 600px; padding: 1.2rem 1.6rem; }
+    .bulletin-content strong { color: #a64d4d; }
+
+    /* 下滑提示 */
+    .scroll-hint {
+      text-align: center; color: var(--text-muted); font-size: 0.8rem; margin: 0.8rem 0; letter-spacing: 2px; opacity: 0.8;
+    }
+
+    /* 进度条 */
+    .progress-track {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.15rem;
+      margin: 0.8rem 0 1.6rem; padding: 0.5rem 1rem; background: rgba(235, 240, 234, 0.7);
+      border-radius: 3rem; border: 1px solid var(--border-light);
+    }
+    .step-dot {
+      width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-family: var(--font-title); background: #f2f4f0; border: 1.5px solid #b5c4bc;
+      color: #6b8277; transition: all var(--transition); cursor: pointer; flex-shrink: 0;
+    }
+    .step-dot.done { background: #dce4de; border-color: #688a7e; color: #1a2622; }
+    .step-dot.current {
+      background: #c5d6cd; border-color: #a64d4d; color: #4a1f1f; transform: scale(1.2);
+      font-weight: bold; box-shadow: 0 0 10px rgba(166, 77, 77, 0.3); z-index: 2;
+    }
+    .step-line-seg { width: 14px; height: 2px; background: #c8d1cc; flex-shrink: 0; }
+    .step-line-seg.done { background: #688a7e; }
+
+    /* 内容区与选项卡 */
+    .card-panel {
+      background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 1.4rem;
+      padding: 1.8rem; min-height: 480px; box-shadow: inset 0 0 30px rgba(104, 138, 126, 0.08);
+      display: flex; flex-direction: column; position: relative;
+    }
+    .step-title { font-size: 1.6rem; color: #1a2622; margin-bottom: 0.5rem; letter-spacing: 4px; font-family: var(--font-title); border-bottom: 1px solid var(--border-light); padding-bottom: 8px;}
+    .step-desc { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.2rem; line-height: 1.6; }
+
+    .option-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem;
+      max-height: 380px; overflow-y: auto; padding-right: 0.5rem;
+    }
+    .option-grid::-webkit-scrollbar, .char-grid::-webkit-scrollbar, .npc-grid::-webkit-scrollbar { width: 5px; }
+    .option-grid::-webkit-scrollbar-track, .char-grid::-webkit-scrollbar-track, .npc-grid::-webkit-scrollbar-track { background: transparent; }
+    .option-grid::-webkit-scrollbar-thumb, .char-grid::-webkit-scrollbar-thumb, .npc-grid::-webkit-scrollbar-thumb { background: #b5c4bc; border-radius: 3px; }
+
+    .option-item {
+      background: #ffffff; border: 1.5px solid #c8d1cc; border-radius: 10px; padding: 0.85rem 1rem;
+      cursor: pointer; transition: all var(--transition); position: relative; display: flex; flex-direction: column; gap: 0.4rem;
+    }
+    .option-item:hover { border-color: #688a7e; background: #f4f7f5; transform: translateY(-2px); }
+    .option-item.selected { border-color: #2c3e38 !important; background: #e8eeeadd !important; box-shadow: 0 0 12px rgba(104, 138, 126, 0.25); }
+    .option-item.selected::after { content: '☯'; position: absolute; top: 0.5rem; right: 0.6rem; color: #2c3e38; font-size: 0.9rem; }
+    .option-item-name { font-weight: bold; color: var(--text-primary); font-family: var(--font-title); font-size: 1rem; letter-spacing: 1px;}
+    .option-item-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; }
+    .option-item.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; background: #eef1ec; }
+
+    /* 表单输入 */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;}
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.8rem;}
+    .form-label { font-size: 0.85rem; color: var(--text-secondary); font-weight: bold; }
+    .form-input, .form-select, .form-textarea {
+      padding: 0.7rem; background: var(--bg-input); border: 1px solid #c8d1cc; border-radius: 8px;
+      color: var(--text-primary); font-family: var(--font-body); font-size: 0.9rem; transition: all 0.2s; width: 100%;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #688a7e; box-shadow: 0 0 8px rgba(104, 138, 126, 0.2); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .custom-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed #b5c4bc; }
+
+    /* 按钮 */
+    .btn-group { display: flex; gap: 1rem; margin-top: 1.8rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      background: #f2f4f0; border: 1px solid #b5c4bc; color: #1a2622; padding: 0.7rem 2rem;
+      border-radius: 2.5rem; font-family: var(--font-title); cursor: pointer; letter-spacing: 2px; transition: all var(--transition); font-size: 0.95rem;
+    }
+    .btn:hover { background: #dce4de; border-color: #688a7e; }
+    .btn-primary { background: #d0dcd6; border-color: #688a7e; font-weight: bold; }
+    .btn-send {
+      background: linear-gradient(180deg, #688a7e 0%, #435e54 100%); color: #fff; border: 2px solid #2c3e38;
+      padding: 1rem 3rem; border-radius: 3rem; font-size: 1.2rem; font-family: var(--font-title); cursor: pointer;
+      transition: all 0.4s; letter-spacing: 4px; box-shadow: 0 4px 0 #1a2622, 0 8px 15px rgba(0,0,0,0.2);
+    }
+    .btn-send:hover { background: linear-gradient(180deg, #7a9e90 0%, #547569 100%); transform: translateY(-2px); box-shadow: 0 6px 0 #1a2622, 0 10px 20px rgba(0,0,0,0.25); }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* 原著视角卡片 */
+    .char-grid { 
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; justify-items: center; margin-top: 1rem;
+      max-height: 500px; overflow-y: auto; padding: 10px;
+    }
+    .char-card {
+      width: 200px; background: #fff; border: 2px solid #c8d1cc; border-radius: 12px; padding: 12px;
+      cursor: pointer; transition: all 0.3s; text-align: center; position: relative; overflow: hidden;
+    }
+    .char-card:hover { border-color: #688a7e; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(104, 138, 126, 0.2); }
+    .char-card.selected { border-color: #a64d4d; background: #fffaf9; box-shadow: 0 0 20px rgba(166, 77, 77, 0.3); }
+    .char-card.selected::before { content: '【已选定】'; position: absolute; top: 0; left: 0; width: 100%; background: #a64d4d; color: #fff; font-size: 0.8rem; padding: 2px 0; font-weight: bold; z-index: 10;}
+    .char-img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid #eef1ec; margin-bottom: 10px; }
+    .char-name { font-family: var(--font-title); font-size: 1.2rem; font-weight: bold; color: #1a2622; }
+    .char-realm { font-size: 0.85rem; color: #a64d4d; margin-top: 4px; }
+    
+    /* 双图卡片特殊样式 */
+    .dual-card .dual-img-top { width: 100%; height: 100px; overflow: hidden; border-radius: 8px; border: 1px solid #eef1ec; }
+    .dual-card .dual-img-top img { width: 100%; height: 100%; object-fit: cover; }
+    .dual-card .dual-img-bottom { width: 100%; height: 100px; overflow: hidden; border-radius: 8px; border: 1px solid #eef1ec; }
+    .dual-card .dual-img-bottom img { width: 100%; height: 100%; object-fit: cover; }
+    .dual-divider {
+      width: 80%; height: 1px; background: linear-gradient(90deg, transparent, #b5c4bc, transparent);
+      margin: 4px auto; font-size: 0.65rem; color: var(--text-muted); text-align: center;
+    }
+    .dual-card .char-name { margin-top: 4px; }
+
+    /* NPC卡片样式 */
+    .npc-card {
+      opacity: 0.75; pointer-events: none; border-color: #ccc; cursor: not-allowed;
+    }
+    .npc-card::before {
+      content: '局内NPC·展示'; position: absolute; top: 0; left: 0; width: 100%;
+      background: #5a6b7a; color: #fff; font-size: 0.7rem; padding: 2px 0; text-align: center; z-index: 10;
+    }
+    .npc-card:hover { transform: none; box-shadow: none; border-color: #ccc; }
+    .npc-grid-title {
+      text-align: center; font-size: 0.9rem; color: var(--text-muted); margin: 1.2rem 0 0.5rem; letter-spacing: 2px;
+      border-top: 1px dashed var(--border-light); padding-top: 1rem;
+    }
+
+    /* 境界轮盘 */
+    .realm-selector {
+      margin-top: 1.8rem; padding: 1rem; background: rgba(235, 240, 234, 0.5); border-radius: 1rem;
+      border: 1px solid var(--border-light);
+    }
+    .realm-selector .section-label { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.8rem; letter-spacing: 2px; text-align: center; }
+    .realm-tags {
+      display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;
+    }
+    .realm-tag {
+      padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-family: var(--font-title);
+      background: #ffffff; border: 1px solid #c8d1cc; color: var(--text-secondary); cursor: pointer;
+      transition: all var(--transition); letter-spacing: 1px;
+    }
+    .realm-tag:hover { border-color: #688a7e; background: #f4f7f5; }
+    .realm-tag.selected {
+      background: #3d4f5f; border-color: #1f2a33; color: #fff;
+      box-shadow: 0 0 12px rgba(90, 107, 122, 0.4);
+    }
+
+    .status-msg { text-align: center; margin-top: 1rem; color: #a64d4d; font-weight: bold; display: none; animation: fadeIn 0.3s;}
+
+    /* 移动端适配 */
+    @media (max-width: 700px) {
+      .pavilion { padding: 1.2rem; border-radius: 1rem; }
+      .option-grid { grid-template-columns: 1fr; max-height: 320px; }
+      .char-grid { grid-template-columns: 1fr; max-height: 400px; overflow-y: auto; padding: 10px 5px; }
+      .form-row { grid-template-columns: 1fr; gap: 0.8rem; margin-bottom: 0.8rem; }
+      .step-dot { width: 26px; height: 26px; font-size: 0.65rem; }
+      .btn-send { min-width: 220px; font-size: 1rem; padding: 1rem 1.5rem; }
+      .view-switch { flex-wrap: wrap; border-radius: 20px; }
+      .view-btn { padding: 8px 0; font-size: 0.95rem; }
+      .music-toggle-btn { width: 38px; height: 38px; font-size: 1.1rem; }
+      .music-toggle-btn::after { width: 38px; height: 38px; }
+      .music-toggle-btn::before { width: 46px; height: 46px; }
+      @keyframes breatheGlow {
+        0%, 100% { width: 38px; height: 38px; border-color: rgba(104, 138, 126, 0.45); box-shadow: 0 0 6px rgba(104, 138, 126, 0.28), 0 0 16px rgba(104, 138, 126, 0.14), 0 0 26px rgba(104, 138, 126, 0.05); opacity: 0.75; }
+        35% { width: 50px; height: 50px; border-color: rgba(104, 138, 126, 0.7); box-shadow: 0 0 14px rgba(104, 138, 126, 0.5), 0 0 30px rgba(104, 138, 126, 0.28), 0 0 46px rgba(104, 138, 126, 0.13); opacity: 1; }
+        70% { width: 42px; height: 42px; border-color: rgba(104, 138, 126, 0.55); box-shadow: 0 0 9px rgba(104, 138, 126, 0.38), 0 0 20px rgba(104, 138, 126, 0.2), 0 0 34px rgba(104, 138, 126, 0.08); opacity: 0.85; }
+      }
+      @keyframes breatheGlowOuter {
+        0%, 100% { width: 46px; height: 46px; border-color: rgba(104, 138, 126, 0.25); box-shadow: 0 0 3px rgba(104, 138, 126, 0.15), 0 0 10px rgba(104, 138, 126, 0.08); opacity: 0.5; }
+        40% { width: 60px; height: 60px; border-color: rgba(104, 138, 126, 0.45); box-shadow: 0 0 10px rgba(104, 138, 126, 0.32), 0 0 22px rgba(104, 138, 126, 0.18), 0 0 40px rgba(104, 138, 126, 0.07); opacity: 0.85; }
+        75% { width: 50px; height: 50px; border-color: rgba(104, 138, 126, 0.3); box-shadow: 0 0 5px rgba(104, 138, 126, 0.2), 0 0 13px rgba(104, 138, 126, 0.1); opacity: 0.6; }
+      }
+      .music-toggle-wrapper { top: 0.9rem; right: 1rem; }
+      .music-tooltip { font-size: 0.65rem; top: -1.8rem; padding: 0.2rem 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景音乐播放器 (无自动播放) -->
+  <audio id="bgmAudio" src="https://videotourl.com/audio/1778523119764-c0bc64d2-15a5-492e-ac40-810e51a4b4ae.mp3" loop preload="auto" style="display:none;"></audio>
+
+  <div class="pavilion">
+    <!-- 音乐控制按钮 -->
+    <div class="music-toggle-wrapper" title="仙乐飘飘 · 点击切换">
+      <span class="music-tooltip">仙乐飘飘</span>
+      <button class="music-toggle-btn paused" id="musicToggleBtn" aria-label="音乐播放/暂停">🎵</button>
+    </div>
+
+    <div class="main-title-area">
+      <div class="main-title">凡 人 修 仙 传</div>
+      <div class="title-divider"></div>
+    </div>
+
+    <!-- 三个公告栏 -->
+    <div class="bulletin-area">
+      <button class="bulletin-toggle" onclick="toggleBulletin(this)">
+        <span>点击打开📜 天道法则（系统演算规则）</span>
+        <span class="arrow">▶</span>
+      </button>
+      <div class="bulletin-content">
+        <strong>境界与位面压制：</strong>人界最高化神，灵界最高大乘，仙界方有道祖。你的出身决定了你的天花板。<br>
+        <strong>绝对演算系统：</strong>AI 将根据你的【境界】获取基础六维（如元婴初期全属性600），再叠加【体质】、【功法】、【副职】与【经历】的百分比修正，推导出你最终的 HP、MP、神识与护甲。<br>
+        <strong>等价交换：</strong>选择逆天的体质或法宝，必将伴随致命的【天道诅咒】或【寿元反噬】。修仙本是逆天而行，莫贪无本之利。
+      </div>
+    </div>
+
+    <div class="bulletin-area">
+      <button class="bulletin-toggle" onclick="toggleBulletin(this)">
+        <span>点击打开📢 宗门邸报 · 更新公告</span>
+        <span class="arrow">▶</span>
+      </button>
+      <div class="bulletin-content">
+        【丙申年·庚子月】<br>
+        · 新增一个群友自设视角<br>
+        · 更新人灵魔仙魔原著设定与npc档案，现已有200+原著全设定npc<br>
+        · 写了灵魔仙魔的60+秘境的详细设定<br>
+        <strong>【自动播放音乐已经改成点击播放，增加自定义的预设可选门派】</strong><br>
+        · 新增原著视角可选角色:张铁，火龙童子，王婵。
+      </div>
+    </div>
+
+    <div class="bulletin-area">
+      <button class="bulletin-toggle" onclick="toggleBulletin(this)">
+        <span>点击打开⚠️ 心魔誓言 · 必读警告</span>
+        <span class="arrow">▶</span>
+      </button>
+      <div class="bulletin-content">
+        1.预设cot关了，这个会影响体验，而且还会自动重置和开启，太难受了。
+        2. 推荐有搜索且上下文长的模型，gemini-3.1-pro-preview-high-search，gemini-3-flash-preview-high-search，gpt5.5……<br>
+        3. 没搞懂为什么正则有的群友不会输出，开局可以先用gemini。ds，glm不是很听话，容易丢正则，到时候就没ui面板了<br>
+      </div>
+    </div>
+
+    <!-- 视角切换提示与按钮 -->
+    <div class="view-switch-hint">✦ 请选择降临视角 ✦</div>
+    <div class="view-switch">
+      <div class="view-btn active" data-view="original" onclick="switchView('original')">📖 原著视角 · 既定宿命</div>
+      <div class="view-btn community" data-view="community" onclick="switchView('community')">📜 群友自设 · 借躯降界</div>
+      <div class="view-btn custom" data-view="custom" onclick="switchView('custom')">🌌 自定义视角 · 逆天改命</div>
+    </div>
+
+    <!-- ================= 原著视角 ================= -->
+    <div id="view-original" class="view-panel active">
+      <div class="card-panel" style="min-height: auto;">
+        <div class="step-title">选择你的宿命之躯，对着图下滑查看更多</div>
+        <div class="step-desc">直接扮演原著中的经典角色，继承他们的因果、法宝与恩怨，踏上既定的仙途。</div>
+        <div class="char-grid" id="originalCharGrid"></div>
+        <div class="scroll-hint">▼ 下滑查看更多角色 ▼</div>
+        <div class="btn-group" style="margin-top: 2rem;">
+          <button class="btn-send" onclick="startOriginalGame()">▶ 踏上仙途</button>
+        </div>
+        <div id="originalStatus" class="status-msg">✦ 正在沟通天道，降下神魂...</div>
+      </div>
+    </div>
+
+    <!-- ================= 群友自设视角 ================= -->
+    <div id="view-community" class="view-panel">
+      <div class="card-panel" style="min-height: auto;">
+        <div class="step-title">群友法身 · 借躯降界，分可选和npc两层哦，对着图下滑</div>
+        <div class="step-desc">选择一位群友的投影法身，并选定其降临此界的修为境界。</div>
+        <div class="char-grid" id="communityCharGrid"></div>
+        <div class="scroll-hint">下滑查看更多角色</div>
+        <!-- NPC展示区域 -->
+        <div class="npc-grid-title">✦ 局内 NPC · 仅供展示 ✦</div>
+        <div class="char-grid" id="communityNpcGrid" style="max-height: 300px;"></div>
+        <div class="realm-selector" id="communityRealmSelect" style="display: none;">
+          <div class="section-label">✦ 境界显化 · 定此身修为 ✦</div>
+          <div class="realm-tags" id="realmTagsContainer"></div>
+        </div>
+        <div class="btn-group" style="margin-top: 2rem;">
+          <button class="btn-send" onclick="startCommunityGame()">▶ 踏上仙途</button>
+        </div>
+        <div id="communityStatus" class="status-msg">✦ 正在沟通诸界，投影降临...</div>
+      </div>
+    </div>
+
+    <!-- ================= 自定义视角 ================= -->
+    <div id="view-custom" class="view-panel">
+      <div class="progress-track" id="progressContainer"></div>
+      <div class="card-panel" id="stepContent"></div>
+      <div class="btn-group" id="navButtons"></div>
+      <div id="customStatus" class="status-msg">✦ 正在重塑肉身，推演天机...</div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 音乐控制逻辑（点击播放版） =================
+(function() {
+  const audio = document.getElementById('bgmAudio');
+  const musicBtn = document.getElementById('musicToggleBtn');
+  let isPlaying = false;
+
+  // 初始音量，可自行调整
+  audio.volume = 0.45;
+
+  musicBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    e.preventDefault();
+    if (isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      musicBtn.classList.add('paused');
+    } else {
+      audio.play().then(() => {
+        isPlaying = true;
+        musicBtn.classList.remove('paused');
+      }).catch(err => {
+        // 浏览器可能拦截，仍可再次点击尝试
+        isPlaying = false;
+        musicBtn.classList.add('paused');
+        console.log('播放失败，请再次点击按钮');
+      });
+    }
+  });
+
+  // 页面隐藏时自动暂停，回来后如需继续需手动点击播放
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      musicBtn.classList.add('paused');
+    }
+  });
+
+  // 提供全局方法（如有需要）
+  window.toggleMusic = function() { musicBtn.click(); };
+  window.isMusicPlaying = function() { return isPlaying; };
+})();
+
+    // ================= 数据字典 =================
+    const originalChars = [
+      { id: 'hanli', name: '韩立', realm: '元婴初期', img: 'https://i.postimg.cc/LsRVPb3G/1778497214440.jpg', desc: '平平无奇，心思缜密，身怀神秘小瓶。' },
+      { id: 'xuangu', name: '玄骨上人', realm: '元婴初期', img: 'https://i.postimg.cc/mkZqSrNc/1778497538102.png', desc: '魔道巨擘，极度利己，精通鬼道秘术。' },
+      { id: 'ziling', name: '紫灵', realm: '结丹初期', img: 'https://i.postimg.cc/9fVB9nBm/1778497239256.png', desc: '乱星海第一美女，妙音门主，命运坎坷。' },
+      { id: 'nangongwan', name: '南宫婉', realm: '元婴初期', img: 'https://i.postimg.cc/QdcbH31w/1778497401860.png', desc: '掩月宗长老，修炼素女轮回功，气质清冷。' },
+      { id: 'lingyuling', name: '凌玉灵', realm: '刚出生', img: 'https://i.postimg.cc/7hq1T51r/1778586354347.png', desc: '星宫双圣之女，资质绝顶，乱星海真正的仙二代。' },
+      { id: 'songyu', name: '宋玉', realm: '筑基期', img: 'https://i.postimg.cc/WzsmJdmR/1778586320084.png', desc: '落云宗白凤峰峰主，天灵根"白凤仙"，不足百年结丹。' },
+      { id: 'wentianren', name: '温天仁', realm: '结丹后期', img: 'https://i.postimg.cc/Znj8PJjk/1778586688063.png', desc: '六道极圣传人，乱星海结丹第一人，魔道少主。' },
+      { id: 'mupeiling', name: '慕沛灵', realm: '筑基期', img: 'https://i.postimg.cc/yx7hSDm9/1778586398675.jpg', desc: '落云宗药园管理者，外冷内热，后为韩立妾侍。' },
+      { id: 'zhangtie', name: '张铁', realm: '凡人', img: 'https://i.postimg.cc/KYYcfkXk/Screenshot-2026-05-15-13-18-12-840-tv-danmaku-bili.jpg', desc: '三灵根凡人。' },
+      { id: 'huolongtongzi', name: '火龙童子', realm: '元婴', img: 'https://i.postimg.cc/6QQ6c2sq/Screenshot-2026-05-15-13-17-24-969-tv-danmaku-bili.jpg', desc: '童子身老东西，剑修第一人。' },
+      { id: 'wangchan', name: '王婵', realm: '筑基期', img: 'https://i.postimg.cc/W44p8FRD/Screenshot-2026-05-15-13-17-31-833-tv-danmaku-bili.jpg', desc: '搞笑角色' },
+    ];
+
+    // 群友自设角色数据
+    const communityChars = [
+      { 
+        id: 'lingyue',
+        name: '凌玥',
+        img: 'https://i.postimg.cc/7ZL2TRW4/Image-1778593064827-692.png',
+        img2: 'https://i.postimg.cc/wBGbL80z/Image-1778593081636-539.jpg',
+        desc: '上为凌玥下为剑灵云霄。创作此人物的作者： 𝓐𝓼𝓱 𝓷𝓪𝔃𝓰\n[“世人求仙问道，饮露餐霞。我却觉得，都不如风雪夜里的一壶热酒，来得实在。”ps：“不准蹬我，我会砍下你的大萝卜!我真砍哦!😊”]',
+        isDual: true
+      },
+      { 
+        id: 'ronger', 
+        name: '绒儿',
+        img: 'https://i.postimg.cc/FFkRwLYC/Image-1778603574286-395.png',
+        desc: '创建此人物群友:山奈\n[“天机藏于月相，吉凶皆在人心，何须问我？”]',
+        isDual: false
+      },
+      { 
+        id: 'beimingfeng',
+        name: '北冥枫',
+        img: 'https://i.postimg.cc/G3T26y4p/Image-1778636733207-217.jpg',
+        desc: '创作此人物的作者:Ruin\n[无可奈何花落去，似曾相识燕归来。ps:选择北冥楓，选择成功，不选北冥楓，得到超好npc😋]',
+        isDual: false
+      },
+      { 
+        id: 'mengmengxiaom',
+        name: '小梦',
+        img: 'https://i.postimg.cc/x1F9ppTr/Image-1778820851329-329.png',
+        desc: '创作此人物的作者:Ning·夢\n[是我也不是我。]',
+        isDual: false
+      },
+
+    ];
+    // NPC角色数据（不可交互）
+    const communityNpcs = [
+      { 
+        id: 'linyijun', 
+        name: '林亦君.黑市商人', 
+        img: 'https://i.postimg.cc/3J1GNh9s/Image-1778598671864-103.jpg',
+        desc: '创建此人物的群友:被子\n“黑袍遮面隐真容，暗巷深处觅仙踪。莫问客从何处来，只缘身在鬼市中。”',
+      }
+    ];
+
+    const COMMUNITY_REALMS = ['凡人','炼气','筑基','结丹','元婴','化神','炼虚','合体','大乘','真仙','金仙','太乙','大罗','道祖'];
+
+    const STEPS = [
+      { key: 'basic', label: '命格', icon: '命' },
+      { key: 'realm', label: '位面', icon: '界' },
+      { key: 'level', label: '境界', icon: '境' },
+      { key: 'faction', label: '势力', icon: '势' },
+      { key: 'root', label: '灵根', icon: '根' },
+      { key: 'methods', label: '功法', icon: '法' },
+      { key: 'inventory', label: '底牌', icon: '宝' },
+      { key: 'prof', label: '百艺', icon: '艺' },
+      { key: 'physique', label: '体质', icon: '体' },
+      { key: 'scene', label: '开局', icon: '局' }
+    ];
+
+    const DATA = {
+      realm: [
+        { id: 'ren', name: '【人界】', desc: '灵气稀薄。最高化神。凡人与修仙者混杂。' },
+        { id: 'ling', name: '【灵界】', desc: '元气充沛。最高大乘。百族林立的黑暗森林。' },
+        { id: 'mo', name: '【古魔界】', desc: '魔气肆虐。最高大乘。残酷血腥，弱肉强食的极致。' },
+        { id: 'xian', name: '【真仙界】', desc: '仙灵力。最高道祖。天庭统治，法则森严。' },
+        { id: 'moyu', name: '【仙界魔域】', desc: '毁灭法则。天庭管辖不到的法外之地。' }
+      ],
+      level: {
+        'ren': ['凡人','炼气期','筑基期','结丹期','元婴期','化神初期'],
+        'ling': ['结丹期','元婴期','化神期','炼虚期','合体期','大乘大圆满'],
+        'mo': ['结丹期','元婴期','化神期','炼虚期','合体期','大乘大圆满'],
+        'xian': ['炼虚期','合体期','大乘期','真仙境','金仙境','太乙境','大罗大圆满'],
+        'moyu': ['炼虚期','合体期','大乘期','真仙境','金仙境','太乙境','大罗大圆满']
+      },
+      faction: {
+         'ren': ['黄枫谷 (越国七派)','掩月宗 (越国七派)','灵兽山 (越国七派)','清虚门 (越国七派)','化刀坞 (越国七派)','天阙堡 (越国七派)','巨剑门 (越国七派)','合欢宗 (魔道六宗)','御灵宗 (魔道六宗)','鬼灵门 (魔道六宗)','天煞宗 (魔道六宗)','魔焰门 (魔道六宗)','千幻宗 (魔道六宗)','化意门 (九国盟)','倪航斋 (九国盟)','鸾鸣宗 (天道盟)','落云宗 (天道盟)','古剑门 (天道盟)','百巧院 (天道盟)','浩然正气阁 (天道盟)','天极门 (天道盟)','水影宗 (天道盟)','太真门 (正道盟)','慕兰圣殿 (慕兰草原)','突兀族 (天澜草原)','燕家堡 (鬼灵门附庸)','付家 (魔焰门附庸)','黑煞教 (越国散修)','太一门 (大晋)','天魔宗 (大晋)','净土宗 (大晋)','小极宫 (大晋)','万妖谷 (大晋)','化仙宗 (大晋)','天符门 (大晋·已覆灭)','皇族叶家 (大晋)','星宫 (乱星海)','六连殿 (乱星海)','逆星盟 (乱星海·已覆灭)','极阴岛 (乱星海·已覆灭)','碧云门 (乱星海)','妙音门 (乱星海)','万法门 (乱星海)','南鹤岛 (乱星海散修)','无 (散修)','自定义'],
+         'ling': ['天渊城 (人妖联盟)','青元宫 (人妖联盟)','天元圣皇 (人族三皇)','玄武霸皇 (人族三皇)','天妙灵皇 (人族三皇)','银月狼族 (妖族)','洞天鼠王 (妖族)','黑凤族 (妖族)','天鹏族 (飞灵族)','五光族 (飞灵族)','天云十三族 (十三族联合)','角蚩族 (超级大族)','海王族 (超级大族)','蜉蝣族 (灵界大族)','灵族 (灵界中等)','木族 (已没落)','赫连商盟 (跨大陆商业)','血骨门 (血天大陆)','长元族 (血天大陆)','甲豚族 (灵界中等)','地渊四妖王 (地渊)','六翼霜蚣 (叛逃独立)','金龙王 (灵界十强)','无 (蛮荒流浪者)','自定义'],
+         'mo': ['涅槃圣地 (三大始祖)','元魇圣殿 (三大始祖)','宝花旧部 (流亡势力)','冥罗圣祖 (宝花阵营)','邪莲圣祖 (宝花阵营)','六极圣祖 (已覆灭)','天泣圣祖 (兽尊殿)','鹤颜圣祖 (兽尊殿)','元刹圣祖 (魔界前五)','蓝瀑圣祖 (蓝瀑城)','血光圣祖 (血光城)','泣灵圣祖 (已陨落)','黄沙老怪','吞天圣祖','凌源圣祖','万兽圣祖 (万兽殿)','灭情圣祖 (苦灵岛守卫)','无常圣祖 (苦灵岛守卫)','雪天圣祖','车骑恭 (血光分魂)','风邪 (血光分魂)','枯寂圣祖 (炼器世家)','天鸦老祖 (天鸦界四禽)','毒龙圣祖','沙翁','蜂道友','雀道友','铜鸦老人 (天鸦界四禽)','圣界原住民','魔族战将','无 (流浪魔修)','自定义'],
+         'xian': ['天庭 (中央政权)','天道七君 (天庭至尊)','金瀚仙宫 (九元观治下)','金源仙宫 (九元观治下)','北寒仙宫 (北寒仙域)','天川仙宫','九元观 (道祖级宗门)','真言门 (已覆灭)','烛龙道 (已覆灭)','苍流宫 (北寒仙域)','伏凌宗 (已覆灭)','轮回殿 (反抗组织)','无常盟 (轮回殿下属)','十方楼 (轮回殿下属)','易袍会 (轮回殿下属)','反天道联盟 (终极联盟)','天庭仙宫巡查使','轮回殿无面者','百造山','无 (仙域散仙)','自定义'],
+         'moyu': ['夜阳王朝 (魔域中央)','天魔圣殿 (魔域官方)','九幽魔宗 (古老宗门)','积鳞空境 (独立副本)','玄城 (积鳞空境)','傀城 (积鳞空境)','逍遥宫 (积鳞道祖遗迹)','石空鱼 (魔主)','石穿空 (十三皇子)','蟹道人 (魔君石空解)','厄脍 (玄城城主)','沙心 (傀城首领)','石斩风 (大皇子)','石破空 (三皇子)','黑天魔神石空墨 (空鱼族旁支)','魔域原住民','堕仙','自定义'],
+      },
+      root: [
+        { id:'tian', name:'天灵根', desc:'单系，XP倍率10.0。毫无瓶颈直达结丹。' },
+        { id:'yi', name:'异灵根', desc:'风/雷/冰/暗，XP倍率8.0。威力绝伦。' },
+        { id:'zhen', name:'真灵根', desc:'双/三系，XP倍率5.0/2.5。中规中矩。' },
+        { id:'wei', name:'伪灵根', desc:'四/五系，XP倍率1.0/0.5。难如登天。' },
+        { id:'yin', name:'隐灵根', desc:'XP倍率3.0。天然抗天劫，极难被探查修为。' },
+        { id:'custom', name:'自定义变异灵根', desc:'AI将锚定倍率5-8，并赋予法术伤害加成。' }
+      ],
+      inventory: [
+        { id:'poor', name:'穷困潦倒', desc:'几块下品灵石，破损低阶法器，两张火弹符。' },
+        { id:'elite', name:'宗门精英', desc:'符合境界的顶阶法宝，精进修为丹药，中阶阵盘。' },
+        { id:'hidden', name:'扮猪吃虎', desc:'表面穷困，藏有【破损古宝/神秘小瓶/老爷爷】。' },
+        { id:'custom', name:'自定义底牌', desc:'AI将进行价值审计，超模法宝将强制附加极度致命的限制。' }
+      ],
+      prof: [
+        { id:'dan', name:'炼丹师', desc:'通过炼丹赚取灵石，神识+10%，体魄+5%。' },
+        { id:'qi', name:'炼器师', desc:'精通法宝炼制，护甲额外提升。' },
+        { id:'zhen', name:'阵法师', desc:'擅长越阶布阵困杀敌人。' },
+        { id:'fu', name:'符箓师', desc:'群战火力覆盖，消耗灵石极快。' },
+        { id:'shang', name:'倒爷商贾', desc:'机缘+10%，初始灵石极多，战力羸弱。' },
+        { id:'shou', name:'御兽/御虫师', desc:'驱使灵兽奇虫代劳战斗。' },
+        { id:'custom', name:'自定义副职', desc:'如灵植夫、傀儡师。AI生成专属成功率与辅助效果。' }
+      ],
+      physique: [
+        { id:'fan', name:'凡体', desc:'无加成，无诅咒。全靠自己。' },
+        { id:'longyin', name:'龙吟之体', desc:'男体女相，强行抽取寿元转化为极快修炼速度。' },
+        { id:'qixue', name:'泣血之体', desc:'残血狂暴，极易走火入魔。' },
+        { id:'jingshen', name:'惊神体', desc:'神识天生远超同阶，但肉身极度脆弱。' },
+        { id:'niepan', name:'涅槃之体', desc:'濒死有概率重生并破境，代价是可能失去所有记忆。' },
+        { id:'wanlou', name:'万漏之体', desc:'灵气无法存留，必须走极端炼体之路。' },
+        { id:'tongyu', name:'通玉凤髓之身', desc:'绝佳双修鼎炉，易招惹高阶修士觊觎。' },
+        { id:'custom', name:'自定义逆天体质', desc:'AI将赋予逆天加成，并强制绑定足以致命的天道诅咒。' }
+      ],
+      scene: [
+        { id:'shop', name:'坊市捡漏', desc:'在商铺前，你盯着一块不起眼的铁片。' },
+        { id:'flee', name:'血色逃亡', desc:'你身负重伤，身后是三名同阶魔修的紧追不舍。' },
+        { id:'break', name:'突破边缘', desc:'你在洞府闭关，成败在此一举。' },
+        { id:'ascend', name:'飞升池旁', desc:'你来到飞升台，接引台外的异族守卫正不怀好意地看着你。' },
+        { id:'custom', name:'自定义情境', desc:'描述你的开局，AI顺接续写。' }
+      ]
+    };
+
+    // ================= 状态管理 =================
+    let currentView = 'original';
+    let selectedOriginalChar = null;
+    let selectedCommunityChar = null;
+    let selectedCommunityRealm = '';
+
+    let currentStep = 0;
+    let customChar = {
+      name: '', gender: '男', age: '', 
+      appearance: '平平无奇', appCustom: '', 
+      bgPreset: '散修摸爬', bgCustom: '', 
+      personality: '极度苟命', persCustom: '',
+      realm: '', level: '', faction: '', factionCustom: '',
+      root: '', rootCustom: '',
+      methodMain: '', methodBody: '', methodMove: '', methodSecret: '',
+      inventory: '', invCustom: '', prof: '', profCustom: '',
+      physique: '', phyCustom: '', scene: '', sceneCustom: ''
+    };
+
+    // ================= 初始化与视角切换 =================
+    window.onload = () => {
+      renderOriginalChars();
+      renderCommunityChars();
+      renderCommunityNpcs();
+      renderProgress();
+      renderCustomStep();
+    };
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`.view-btn[data-view="${view}"]`).classList.add('active');
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+      if (view !== 'community') {
+        selectedCommunityChar = null;
+        selectedCommunityRealm = '';
+        document.querySelectorAll('#communityCharGrid .char-card').forEach(c => c.classList.remove('selected'));
+        const realmSelect = document.getElementById('communityRealmSelect');
+        if (realmSelect) realmSelect.style.display = 'none';
+      }
+    }
+
+    // ================= 公告折叠逻辑 =================
+    function toggleBulletin(btn) {
+      const content = btn.nextElementSibling;
+      const isOpen = content.classList.contains('open');
+      if (isOpen) {
+        content.classList.remove('open');
+        btn.querySelector('.arrow').textContent = '▶';
+      } else {
+        content.classList.add('open');
+        btn.querySelector('.arrow').textContent = '▼';
+      }
+    }
+
+    // ================= 原著视角逻辑 =================
+    function renderOriginalChars() {
+      const grid = document.getElementById('originalCharGrid');
+      grid.innerHTML = originalChars.map(c => `
+        <div class="char-card" id="char-${c.id}" onclick="selectOriginalChar('${c.id}')">
+          <img src="${c.img}" class="char-img" alt="${c.name}">
+          <div class="char-name">${c.name}</div>
+          <div class="char-realm">${c.realm}</div>
+          <div style="font-size:0.75rem; color:#6b8277; margin-top:8px;">${c.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectOriginalChar(id) {
+      selectedOriginalChar = id;
+      document.querySelectorAll('#originalCharGrid .char-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(`char-${id}`).classList.add('selected');
+    }
+
+    function startOriginalGame() {
+      if (!selectedOriginalChar) { alert("请先选择一位原著角色！"); return; }
+      const char = originalChars.find(c => c.id === selectedOriginalChar);
+      const msg = `【踏上仙途 · 原著视角】\n\n玩家选择扮演原著角色：【${char.name}】\n当前境界：${char.realm}\n\n【AI主持人指令】：\n请以此人物世界书为模板，初始化该角色的面板（HP, MP, 神识, 护甲, 法宝栏），并生成一段符合其身份与当前境界的开局叙事，引导玩家做出第一个选择。`;
+      
+      document.getElementById('originalStatus').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('originalStatus').style.display = 'none';
+        sendToAI(msg);
+      }, 1500);
+    }
+
+    // ================= 群友自设视角逻辑 =================
+    function renderCommunityChars() {
+      const grid = document.getElementById('communityCharGrid');
+      grid.innerHTML = communityChars.map(c => {
+        if (c.isDual) {
+          return `
+          <div class="char-card dual-card" id="comm-char-${c.id}" onclick="selectCommunityChar('${c.id}')">
+            <div class="dual-img-top"><img src="${c.img}" alt="${c.name}"></div>
+            <div class="dual-divider"></div>
+            <div class="dual-img-bottom"><img src="${c.img2}" alt="剑灵·云霄"></div>
+            <div class="char-name">${c.name}</div>
+            <div style="font-size:0.75rem; color:#6b8277; margin-top:8px; white-space:pre-line;">${c.desc}</div>
+          </div>`;
+        } else {
+          return `
+          <div class="char-card" id="comm-char-${c.id}" onclick="selectCommunityChar('${c.id}')">
+            <img src="${c.img}" class="char-img" alt="${c.name}">
+            <div class="char-name">${c.name}</div>
+            <div style="font-size:0.75rem; color:#6b8277; margin-top:8px; white-space:pre-line;">${c.desc}</div>
+          </div>`;
+        }
+      }).join('');
+      renderRealmTags();
+    }
+
+    function renderCommunityNpcs() {
+      const grid = document.getElementById('communityNpcGrid');
+      grid.innerHTML = communityNpcs.map(c => `
+        <div class="char-card npc-card">
+          <img src="${c.img}" class="char-img" alt="${c.name}">
+          <div class="char-name">${c.name}</div>
+          <div style="font-size:0.75rem; color:#6b8277; margin-top:8px; white-space:pre-line;">${c.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderRealmTags() {
+      const container = document.getElementById('realmTagsContainer');
+      container.innerHTML = COMMUNITY_REALMS.map(r => 
+        `<span class="realm-tag ${selectedCommunityRealm === r ? 'selected' : ''}" onclick="selectCommunityRealm('${r}')">${r}</span>`
+      ).join('');
+    }
+
+    function selectCommunityChar(id) {
+      selectedCommunityChar = id;
+      document.querySelectorAll('#communityCharGrid .char-card').forEach(c => c.classList.remove('selected'));
+      document.getElementById(`comm-char-${id}`).classList.add('selected');
+      const realmSelect = document.getElementById('communityRealmSelect');
+      if (realmSelect) realmSelect.style.display = 'block';
+      selectedCommunityRealm = '';
+      renderRealmTags();
+    }
+
+    function selectCommunityRealm(realm) {
+      selectedCommunityRealm = realm;
+      renderRealmTags();
+    }
+
+    function startCommunityGame() {
+      if (!selectedCommunityChar) { alert("请先选择一位群友的投影法身！"); return; }
+      if (!selectedCommunityRealm) { alert("请选定降临此界的修为境界！"); return; }
+      
+      const char = communityChars.find(c => c.id === selectedCommunityChar);
+      const msg = `【踏上仙途 · 群友自设 · 借躯降界】\n\n群友角色：【${char.name}】（${selectedCommunityRealm}）\n\n角色描述：${char.desc.replace(/\n/g, ' ')}\n\n【AI主持人指令】：\n请以《凡人修仙传》的世界观，为该群友自设角色初始化面板，境界严格设定为【${selectedCommunityRealm}】，根据境界与世界书人设来生成对应的基础六维、法宝、功法。`;
+
+      document.getElementById('communityStatus').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('communityStatus').style.display = 'none';
+        sendToAI(msg);
+      }, 1500);
+    }
+
+    // ================= 自定义视角逻辑 =================
+    function renderProgress() {
+      const c = document.getElementById('progressContainer');
+      let h = '';
+      STEPS.forEach((s, i) => {
+        let cls = 'step-dot';
+        if (i < currentStep) cls += ' done';
+        else if (i === currentStep) cls += ' current';
+        h += `<div class="${cls}" onclick="jumpToStep(${i})">${i < currentStep ? '✓' : s.icon}</div>`;
+        if (i < STEPS.length - 1) h += `<div class="step-line-seg ${i < currentStep ? 'done' : ''}"></div>`;
+      });
+      c.innerHTML = h;
+    }
+
+    function jumpToStep(step) {
+      if (step <= currentStep) {
+        saveCurrentStepData();
+        currentStep = step;
+        renderCustomStep();
+        renderProgress();
+      }
+    }
+
+    function renderCustomStep() {
+      const container = document.getElementById('stepContent');
+      const stepKey = STEPS[currentStep].key;
+      let html = `<div class="step-title">第${currentStep + 1}步 · ${STEPS[currentStep].label}</div>`;
+      
+      switch(stepKey) {
+        case 'basic':
+          html += `
+            <div class="step-desc">修仙界凶险万分，名号、容貌与性格决定了你结下的因果。</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">姓名</label><input class="form-input" id="c_name" value="${customChar.name}" placeholder="如：厉飞雨"></div>
+              <div class="form-group"><label class="form-label">性别</label>
+                <select class="form-select" id="c_gender">
+                  <option value="男" ${customChar.gender==='男'?'selected':''}>男</option>
+                  <option value="女" ${customChar.gender==='女'?'selected':''}>女</option>
+                  <option value="雌雄同体" ${customChar.gender==='雌雄同体'?'selected':''}>雌雄同体 (特殊功法/妖修)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">年龄/骨龄 (岁)</label><input class="form-input" type="number" id="c_age" value="${customChar.age}" placeholder="若违背常理AI将附加夺舍/驻颜设定"></div>
+              <div class="form-group"><label class="form-label">外貌特征</label>
+                <select class="form-select" id="c_app" onchange="document.getElementById('app_custom_div').style.display = this.value==='自定义'?'block':'none'">
+                  <option value="平平无奇" ${customChar.appearance==='平平无奇'?'selected':''}>平平无奇 (降低暴露度)</option>
+                  <option value="谪仙降世" ${customChar.appearance==='谪仙降世'?'selected':''}>谪仙降世 (易招惹高阶修士)</option>
+                  <option value="毁容残疾" ${customChar.appearance==='毁容残疾'?'selected':''}>毁容残疾 (斗法遗留)</option>
+                  <option value="自定义" ${customChar.appearance==='自定义'?'selected':''}>自定义</option>
+                </select>
+                <div id="app_custom_div" style="display:${customChar.appearance==='自定义'?'block':'none'}; margin-top:0.5rem;">
+                  <input class="form-input" id="c_app_c" value="${customChar.appCustom}" placeholder="请描述你的外貌...">
+                </div>
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">性格底色</label>
+              <select class="form-select" id="c_pers" onchange="document.getElementById('pers_custom_div').style.display = this.value==='自定义'?'block':'none'">
+                <option value="极度苟命" ${customChar.personality==='极度苟命'?'selected':''}>极度苟命</option>
+                <option value="唯利是图" ${customChar.personality==='唯利是图'?'selected':''}>唯利是图</option>
+                <option value="杀伐果断" ${customChar.personality==='杀伐果断'?'selected':''}>杀伐果断</option>
+                <option value="伪善腹黑" ${customChar.personality==='伪善腹黑'?'selected':''}>伪善腹黑</option>
+                <option value="恩怨分明" ${customChar.personality==='恩怨分明'?'selected':''}>恩怨分明</option>
+                <option value="自定义" ${customChar.personality==='自定义'?'selected':''}>自定义</option>
+              </select>
+              <div id="pers_custom_div" style="display:${customChar.personality==='自定义'?'block':'none'}; margin-top:0.5rem;">
+                <input class="form-input" id="c_pers_c" value="${customChar.persCustom}" placeholder="请描述你的性格...">
+              </div>
+            </div>
+            <div class="form-group"><label class="form-label">过去经历 (决定初始道心/机缘微调与仇家)</label>
+              <select class="form-select" id="c_bg" onchange="document.getElementById('bg_custom_div').style.display = this.value==='自定义'?'block':'none'">
+                <option value="灭门遗孤" ${customChar.bgPreset==='灭门遗孤'?'selected':''}>灭门遗孤 (道心+5, 自带高阶仇家)</option>
+                <option value="散修摸爬" ${customChar.bgPreset==='散修摸爬'?'selected':''}>散修摸爬 (机缘+2, 身法+3, 极度利己)</option>
+                <option value="宗门弃徒" ${customChar.bgPreset==='宗门弃徒'?'selected':''}>宗门弃徒 (知晓机密, 修为受损)</option>
+                <option value="自定义" ${customChar.bgPreset==='自定义'?'selected':''}>自定义 (AI提取关键词微调)</option>
+              </select>
+            </div>
+            <div class="form-group" id="bg_custom_div" style="display:${customChar.bgPreset==='自定义'?'block':'none'}">
+              <textarea class="form-textarea" id="c_bg_c" placeholder="请详细描述你的过往经历...">${customChar.bgCustom}</textarea>
+            </div>
+          `;
+          break;
+        
+        case 'realm':
+          html += `<div class="step-desc">降生位面决定了世界的灵气基数与你的修行天花板。不可自定义。</div>
+                   <div class="option-grid">` + 
+                   DATA.realm.map(r => `
+                     <div class="option-item ${customChar.realm === r.id ? 'selected' : ''}" onclick="selectOption('realm', '${r.id}')">
+                       <div class="option-item-name">${r.name}</div><div class="option-item-desc">${r.desc}</div>
+                     </div>`).join('') + `</div>`;
+          break;
+
+        case 'level':
+          if(!customChar.realm) { html += `<div class="step-desc" style="color:#a64d4d">请先返回上一步选择降生位面！</div>`; break; }
+          const lvls = DATA.level[customChar.realm];
+          html += `<div class="step-desc">AI必须根据你所在的位面，严格限制境界。道祖不可选，需在游戏中斩杀获取。</div>
+                   <div class="option-grid">` + 
+                   lvls.map(l => `
+                     <div class="option-item ${customChar.level === l ? 'selected' : ''}" onclick="selectOption('level', '${l}')">
+                       <div class="option-item-name">${l}</div>
+                     </div>`).join('') + `</div>`;
+          break;
+
+        case 'faction':
+          if(!customChar.realm) { html += `<div class="step-desc" style="color:#a64d4d">请先返回选择位面！</div>`; break; }
+          const facs = DATA.faction[customChar.realm];
+          html += `<div class="step-desc">选择你的势力归属。若选择自定义，AI将在后台为你生成宗门底蕴。</div>
+                   <div class="option-grid">` + 
+                   facs.map(f => `
+                     <div class="option-item ${customChar.faction === f ? 'selected' : ''}" onclick="selectOption('faction', '${f}'); document.getElementById('fac_custom_div').style.display = '${f}'==='自定义'?'block':'none';">
+                       <div class="option-item-name">${f}</div>
+                     </div>`).join('') + `</div>
+                   <div class="custom-section" id="fac_custom_div" style="display:${customChar.faction==='自定义'?'block':'none'}">
+                     <div class="form-group"><label class="form-label">自创宗门名称与背景</label>
+                     <textarea class="form-textarea" id="c_fac_c" placeholder="例如：落云宗，擅长炼丹，与魔道有仇...">${customChar.factionCustom}</textarea></div>
+                   </div>`;
+          break;
+
+        case 'root':
+          html += `<div class="step-desc">灵根决定了你的XP转化倍率与突破难度。</div>
+                   <div class="option-grid">` + 
+                   DATA.root.map(r => `
+                     <div class="option-item ${customChar.root === r.id ? 'selected' : ''}" onclick="selectOption('root', '${r.id}'); document.getElementById('root_custom_div').style.display = '${r.id}'==='custom'?'block':'none';">
+                       <div class="option-item-name">${r.name}</div><div class="option-item-desc">${r.desc}</div>
+                     </div>`).join('') + `</div>
+                   <div class="custom-section" id="root_custom_div" style="display:${customChar.root==='custom'?'block':'none'}">
+                     <div class="form-group"><label class="form-label">描述你的变异灵根</label>
+                     <input class="form-input" id="c_root_c" value="${customChar.rootCustom}" placeholder="如：血毒暗灵根"></div>
+                   </div>`;
+          break;
+
+        case 'methods':
+          html += `
+            <div class="step-desc">修仙者的功法分为四个维度。请根据你的境界选择或自定义合理的功法。</div>
+            <div class="form-group"><label class="form-label">1. 主修功法 (决定法力属性与上限)</label>
+              <input class="form-input" id="c_m_main" value="${customChar.methodMain}" placeholder="预设: 《长春功》/《青元剑诀》 或 自定义"></div>
+            <div class="form-group"><label class="form-label">2. 炼体/防御功法 (决定肉身强度)</label>
+              <input class="form-input" id="c_m_body" value="${customChar.methodBody}" placeholder="预设: 《明王诀》/《托天魔功》 或 自定义"></div>
+            <div class="form-group"><label class="form-label">3. 遁术/身法 (决定逃命与闪避)</label>
+              <input class="form-input" id="c_m_move" value="${customChar.methodMove}" placeholder="预设: 御风决/血影遁/雷光遁 或 自定义"></div>
+            <div class="form-group"><label class="form-label">4. 秘术/特殊 (决定底牌)</label>
+              <input class="form-input" id="c_m_sec" value="${customChar.methodSecret}" placeholder="预设: 《大衍决》/《敛气术》 或 自定义极高代价秘术"></div>
+          `;
+          break;
+
+        case 'inventory':
+          html += `<div class="step-desc">AI 必须根据你的【境界】和【势力】严格限制物品品阶。</div>
+                   <div class="option-grid">` + 
+                   DATA.inventory.map(i => `
+                     <div class="option-item ${customChar.inventory === i.id ? 'selected' : ''}" onclick="selectOption('inventory', '${i.id}'); document.getElementById('inv_custom_div').style.display = '${i.id}'==='custom'?'block':'none';">
+                       <div class="option-item-name">${i.name}</div><div class="option-item-desc">${i.desc}</div>
+                     </div>`).join('') + `</div>
+                   <div class="custom-section" id="inv_custom_div" style="display:${customChar.inventory==='custom'?'block':'none'}">
+                     <div class="form-group"><label class="form-label">列出你的物品清单 (AI将进行价值审计封印)</label>
+                     <textarea class="form-textarea" id="c_inv_c" placeholder="如：掌天瓶，一把青竹蜂云剑...">${customChar.invCustom}</textarea></div>
+                   </div>`;
+          break;
+
+        case 'prof':
+          html += `<div class="step-desc">修仙百艺决定了你赚钱和辅助战斗的手段。</div>
+                   <div class="option-grid">` + 
+                   DATA.prof.map(p => `
+                     <div class="option-item ${customChar.prof === p.id ? 'selected' : ''}" onclick="selectOption('prof', '${p.id}'); document.getElementById('prof_custom_div').style.display = '${p.id}'==='custom'?'block':'none';">
+                       <div class="option-item-name">${p.name}</div><div class="option-item-desc">${p.desc}</div>
+                     </div>`).join('') + `</div>
+                   <div class="custom-section" id="prof_custom_div" style="display:${customChar.prof==='custom'?'block':'none'}">
+                     <div class="form-group"><label class="form-label">描述你的自定义副职</label>
+                     <input class="form-input" id="c_prof_c" value="${customChar.profCustom}" placeholder="如：灵植夫、灵厨"></div>
+                   </div>`;
+          break;
+
+        case 'physique':
+          html += `<div class="step-desc">先天特殊体质。选择逆天体质必将绑定致命的天道诅咒。</div>
+                   <div class="option-grid">` + 
+                   DATA.physique.map(p => `
+                     <div class="option-item ${customChar.physique === p.id ? 'selected' : ''}" onclick="selectOption('physique', '${p.id}'); document.getElementById('phy_custom_div').style.display = '${p.id}'==='custom'?'block':'none';">
+                       <div class="option-item-name">${p.name}</div><div class="option-item-desc">${p.desc}</div>
+                     </div>`).join('') + `</div>
+                   <div class="custom-section" id="phy_custom_div" style="display:${customChar.physique==='custom'?'block':'none'}">
+                     <div class="form-group"><label class="form-label">自创体质名称与效果</label>
+                     <textarea class="form-textarea" id="c_phy_c" placeholder="如：星辰之体，吸收星光极快，但白昼修为全失...">${customChar.phyCustom}</textarea></div>
+                   </div>`;
+          break;
+
+        case 'scene':
+          html += `<div class="step-desc">这是你在修仙界的第一幕。</div>
+                   <div class="option-grid">` + 
+                   DATA.scene.map(s => `
+                     <div class="option-item ${customChar.scene === s.id ? 'selected' : ''}" onclick="selectOption('scene', '${s.id}'); document.getElementById('scene_custom_div').style.display = '${s.id}'==='custom'?'block':'none';">
+                       <div class="option-item-name">${s.name}</div><div class="option-item-desc">${s.desc}</div>
+                     </div>`).join('') + `</div>
+                   <div class="custom-section" id="scene_custom_div" style="display:${customChar.scene==='custom'?'block':'none'}">
+                     <div class="form-group"><label class="form-label">描述你的开局情境</label>
+                     <textarea class="form-textarea" id="c_scene_c" placeholder="如：我在太南谷交易会被人盯上了...">${customChar.sceneCustom}</textarea></div>
+                   </div>`;
+          break;
+      }
+
+      container.innerHTML = html;
+      renderNavButtons();
+    }
+
+    function selectOption(key, val) {
+      customChar[key] = val;
+      if(key === 'realm') { customChar.level = ''; customChar.faction = ''; }
+      renderCustomStep();
+    }
+
+    function saveCurrentStepData() {
+      const stepKey = STEPS[currentStep].key;
+      if(stepKey === 'basic') {
+        customChar.name = document.getElementById('c_name').value;
+        customChar.gender = document.getElementById('c_gender').value;
+        customChar.age = document.getElementById('c_age').value;
+        customChar.appearance = document.getElementById('c_app').value;
+        if(customChar.appearance === '自定义') customChar.appCustom = document.getElementById('c_app_c').value;
+        customChar.personality = document.getElementById('c_pers').value;
+        if(customChar.personality === '自定义') customChar.persCustom = document.getElementById('c_pers_c').value;
+        customChar.bgPreset = document.getElementById('c_bg').value;
+        if(customChar.bgPreset === '自定义') customChar.bgCustom = document.getElementById('c_bg_c').value;
+      }
+      if(stepKey === 'faction' && customChar.faction === '自定义') customChar.factionCustom = document.getElementById('c_fac_c').value;
+      if(stepKey === 'root' && customChar.root === 'custom') customChar.rootCustom = document.getElementById('c_root_c').value;
+      if(stepKey === 'methods') {
+        customChar.methodMain = document.getElementById('c_m_main').value;
+        customChar.methodBody = document.getElementById('c_m_body').value;
+        customChar.methodMove = document.getElementById('c_m_move').value;
+        customChar.methodSecret = document.getElementById('c_m_sec').value;
+      }
+      if(stepKey === 'inventory' && customChar.inventory === 'custom') customChar.invCustom = document.getElementById('c_inv_c').value;
+      if(stepKey === 'prof' && customChar.prof === 'custom') customChar.profCustom = document.getElementById('c_prof_c').value;
+      if(stepKey === 'physique' && customChar.physique === 'custom') customChar.phyCustom = document.getElementById('c_phy_c').value;
+      if(stepKey === 'scene' && customChar.scene === 'custom') customChar.sceneCustom = document.getElementById('c_scene_c').value;
+    }
+
+    function renderNavButtons() {
+      const nav = document.getElementById('navButtons');
+      let html = '';
+      if (currentStep > 0) html += `<button class="btn" onclick="goPrev()">← 上一步</button>`;
+      if (currentStep < STEPS.length - 1) html += `<button class="btn btn-primary" onclick="goNext()">下一步 →</button>`;
+      if (currentStep === STEPS.length - 1) html += `<button class="btn-send" onclick="startCustomGame()">▶ 踏上仙途</button>`;
+      nav.innerHTML = html;
+    }
+
+    function goNext() {
+      saveCurrentStepData();
+      if (STEPS[currentStep].key === 'basic' && !customChar.name) { alert("道友，请留下尊姓大名！"); return; }
+      if (STEPS[currentStep].key === 'realm' && !customChar.realm) { alert("请选择降生位面！"); return; }
+      if (STEPS[currentStep].key === 'level' && !customChar.level) { alert("请选择初始境界！"); return; }
+      
+      currentStep++;
+      renderCustomStep();
+      renderProgress();
+    }
+
+    function goPrev() {
+      saveCurrentStepData();
+      currentStep--;
+      renderCustomStep();
+      renderProgress();
+    }
+
+    function startCustomGame() {
+      saveCurrentStepData();
+      if(!customChar.scene) { alert("请选择开局场景！"); return; }
+
+      const formatData = (preset, custom) => preset === 'custom' || preset === '自定义' ? custom : preset;
+      const getObjName = (arr, id) => { const obj = arr.find(o=>o.id===id); return obj ? obj.name : id; };
+
+      const promptMsg = `【踏上仙途 · 自定义视角】
+
+====================================================================
+一、基础真名与命格
+- 姓名：${customChar.name} | 性别：${customChar.gender} | 年龄/骨龄：${customChar.age}岁
+- 外貌特征：${formatData(customChar.appearance, customChar.appCustom)}
+- 过去经历：${formatData(customChar.bgPreset, customChar.bgCustom)}
+- 性格底色：${formatData(customChar.personality, customChar.persCustom)}
+
+二、降生位面与境界
+- 降生位面：${getObjName(DATA.realm, customChar.realm)}
+- 初始境界：${customChar.level}
+- 势力宗门：${formatData(customChar.faction, customChar.factionCustom)}
+
+三、修行资质与功法
+- 灵根：${customChar.root === 'custom' ? customChar.rootCustom : getObjName(DATA.root, customChar.root)}
+- 主修功法：${customChar.methodMain || '未指定(请AI分配基础功法)'}
+- 炼体功法：${customChar.methodBody || '无'}
+- 遁术身法：${customChar.methodMove || '无'}
+- 秘术特殊：${customChar.methodSecret || '无'}
+- 先天体质：${customChar.physique === 'custom' ? customChar.phyCustom : getObjName(DATA.physique, customChar.physique)}
+
+四、身家与百艺
+- 初始底牌：${customChar.inventory === 'custom' ? customChar.invCustom : getObjName(DATA.inventory, customChar.inventory)}
+- 修仙百艺：${customChar.prof === 'custom' ? customChar.profCustom : getObjName(DATA.prof, customChar.prof)}
+
+五、开局场景
+- ${customChar.scene === 'custom' ? customChar.sceneCustom : getObjName(DATA.scene, customChar.scene)}
+
+====================================================================
+【AI主持人指令与绝对演算规则】：
+1. 请严格根据玩家选择的【位面】与【境界】，查阅《全境界六维基础值表》获取基础数值（如元婴初期为600）。
+2. 核对玩家骨龄与境界是否匹配，若违背常理需强制附加“夺舍”或“驻颜”设定。
+3. 附加背景微调（散修加机缘身法，炼丹加神识等），并套用【体质】的加成与【天道诅咒】。
+4. 计算衍生属性：Max HP = 体魄×10+基数；Max MP = 灵力×10+基数(算功法倍率)；Max Will = 神识×5+基数；AC护甲计算。核算剩余寿元。
+5. 资源审计：将玩家的身家转化为具体的伤害骰、护盾值和灵石数量存入背包。若玩家填写的自定义法宝超模，必须强制附加【严重破损/器灵沉睡/反噬寿命】等封印限制！
+6. 请输出完整的状态面板，并根据开局场景顺接一段富有修仙小说质感的开局叙事，引导玩家做出第一个抉择。`;
+
+      document.getElementById('customStatus').style.display = 'block';
+      setTimeout(() => {
+        document.getElementById('customStatus').style.display = 'none';
+        sendToAI(promptMsg);
+      }, 1500);
+    }
+
+    function sendToAI(msg) {
+      if(window.triggerSlash) { window.triggerSlash(JSON.stringify({type:'send_message', message:msg})); }
+      else if(window.parent && window.parent.postMessage) { window.parent.postMessage({type:'send_message', message:msg}, '*'); }
+      else { alert('修仙界大门已开！\n\n' + msg); }
+      navigator.clipboard?.writeText(msg);
+    }
+  </script>
+</body>
+</html>
